@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOTOKA — Interview Practice</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: rgba(255,255,255,0.05);
+    --surface-hover: rgba(255,255,255,0.09);
+    --border: rgba(255,255,255,0.10);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #818cf8;
+    --accent-glow: rgba(129,140,248,0.3);
+    --tech: #60a5fa;
+    --biz: #34d399;
+    --edu: #a78bfa;
+    --social: #fb923c;
+    --innov: #f472b6;
+    --perfect: #fbbf24;
+    --great: #34d399;
+    --good: #60a5fa;
+    --bad: #f87171;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 20%, rgba(99,102,241,0.15) 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, rgba(168,85,247,0.10) 0%, transparent 50%);
+  }
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── START SCREEN ── */
+  #start-screen {
+    align-items: center; justify-content: center;
+    padding: 2rem; text-align: center;
+  }
+  .logo-ring {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; margin: 0 auto 1.5rem;
+    box-shadow: 0 0 40px rgba(99,102,241,0.4);
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 40px rgba(99,102,241,0.4)} 50%{box-shadow:0 0 60px rgba(99,102,241,0.7)} }
+  .start-title { font-size: 2.2rem; font-weight: 800; letter-spacing:-0.5px; margin-bottom:.5rem; }
+  .start-sub { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 2rem; }
+  .start-stats { display: flex; gap: 1rem; justify-content: center; margin-bottom: 2.5rem; flex-wrap: wrap; }
+  .stat-pill {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 100px; padding: .4rem 1rem; font-size: .85rem; color: var(--text-muted);
+  }
+  .stat-pill span { color: var(--text); font-weight: 700; }
+  .dim-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(140px,1fr)); gap: .75rem; margin-bottom: 2.5rem; max-width: 560px; }
+  .dim-chip {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: .75rem; text-align: center; font-size:.82rem;
+  }
+  .dim-chip .dim-dot { width:8px;height:8px;border-radius:50%;margin:0 auto .4rem; }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; color: #fff; font-size: 1.1rem; font-weight: 700;
+    padding: .9rem 3rem; border-radius: 100px; cursor: pointer;
+    box-shadow: 0 4px 24px rgba(99,102,241,0.4);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(99,102,241,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+
+  /* ── QUESTION SCREEN ── */
+  #question-screen { padding: 1.25rem; align-items: stretch; }
+  .top-bar {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.25rem; flex-wrap: wrap;
+  }
+  .progress-wrap { flex: 1; min-width: 120px; }
+  .progress-label { font-size: .75rem; color: var(--text-muted); margin-bottom:.3rem; display:flex;justify-content:space-between; }
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height:100%; background: linear-gradient(90deg,#6366f1,#a855f7); border-radius:100px; transition: width .4s ease; }
+  .score-badge {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 100px; padding: .35rem 1rem; font-size: .85rem; white-space: nowrap;
+  }
+  .score-badge .pts { color: var(--accent); font-weight: 800; }
+  .btn-finish-early {
+    background: none; border: 1px solid var(--border); color: var(--text-muted);
+    border-radius: 100px; padding: .35rem .9rem; font-size: .82rem; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .btn-finish-early:hover { border-color: var(--bad); color: var(--bad); }
+
+  /* Card */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1.5rem;
+    backdrop-filter: blur(12px);
+  }
+  .q-meta { display: flex; align-items: center; gap: .6rem; margin-bottom: 1rem; }
+  .dim-tag {
+    border-radius: 100px; padding: .25rem .75rem; font-size: .75rem; font-weight: 700;
+    border: 1px solid; letter-spacing: .3px;
+  }
+  .q-num { color: var(--text-muted); font-size: .8rem; }
+  .question-text { font-size: 1.1rem; font-weight: 600; line-height: 1.6; margin-bottom: 1.5rem; }
+
+  /* Clues */
+  .clues-section { margin-bottom: 1.25rem; }
+  .clues-header {
+    font-size: .78rem; color: var(--text-muted); margin-bottom: .6rem;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .clue-penalty { color: var(--bad); font-size: .72rem; }
+  .clue-buttons { display: flex; flex-direction: column; gap: .5rem; }
+  .btn-clue {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 10px; padding: .65rem 1rem; cursor: pointer;
+    color: var(--text-muted); font-size: .88rem; text-align: left;
+    transition: all .2s; display: flex; align-items: flex-start; gap: .6rem;
+  }
+  .btn-clue .clue-icon { flex-shrink: 0; font-size: 1rem; margin-top: .05rem; }
+  .btn-clue .clue-num { font-size:.7rem; font-weight:700; color:var(--accent); flex-shrink:0; padding-top:.1rem; }
+  .btn-clue:hover:not(.revealed) { background: rgba(129,140,248,0.1); border-color: var(--accent); color: var(--text); }
+  .btn-clue.revealed {
+    background: rgba(129,140,248,0.08); border-color: rgba(129,140,248,0.3);
+    color: var(--text); cursor: default;
+  }
+  .btn-clue.locked { opacity: .35; cursor: not-allowed; }
+  .clue-label { font-size: .7rem; color: var(--accent); font-weight: 700; margin-bottom: .2rem; }
+  .clue-content { display: none; }
+  .btn-clue.revealed .clue-content { display: block; }
+  .btn-clue.revealed .clue-prompt { display: none; }
+
+  /* Show Answer */
+  .btn-show-answer {
+    width: 100%; background: linear-gradient(135deg,rgba(99,102,241,0.2),rgba(168,85,247,0.2));
+    border: 1px solid rgba(129,140,248,0.4); color: var(--accent);
+    border-radius: 12px; padding: .85rem; font-size: 1rem; font-weight: 700;
+    cursor: pointer; transition: all .2s; margin-bottom: 1.25rem;
+  }
+  .btn-show-answer:hover { background: linear-gradient(135deg,rgba(99,102,241,0.35),rgba(168,85,247,0.35)); box-shadow: 0 0 24px var(--accent-glow); }
+
+  /* Answer card */
+  .answer-card {
+    background: rgba(129,140,248,0.07); border: 1px solid rgba(129,140,248,0.25);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem;
+    display: none; animation: slideIn .3s ease;
+    max-height: 340px; overflow-y: auto;
+  }
+  .answer-card.visible { display: block; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  .answer-label { font-size: .72rem; font-weight: 800; color: var(--accent); letter-spacing: .8px; margin-bottom: .75rem; }
+  .answer-text { font-size: .9rem; line-height: 1.7; color: var(--text); }
+  .answer-text ul { padding-left: 1.2rem; margin: .4rem 0; }
+  .answer-text li { margin-bottom: .25rem; }
+  .answer-text strong { color: var(--accent); }
+  .answer-text .highlight { background: rgba(129,140,248,0.15); border-radius: 4px; padding: .1rem .3rem; }
+
+  /* Rating */
+  .rating-section { display: none; }
+  .rating-section.visible { display: block; animation: slideIn .25s ease; }
+  .rating-label { font-size: .78rem; color: var(--text-muted); margin-bottom: .6rem; text-align: center; }
+  .rating-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: .5rem; }
+  .btn-rate {
+    border: 1px solid; border-radius: 12px; padding: .7rem .4rem;
+    cursor: pointer; font-size: .85rem; font-weight: 700;
+    transition: all .15s; text-align: center; line-height: 1.3;
+    background: rgba(0,0,0,0.2);
+  }
+  .btn-rate .rate-emoji { display: block; font-size: 1.3rem; margin-bottom: .2rem; }
+  .btn-rate.perfect { border-color: var(--perfect); color: var(--perfect); }
+  .btn-rate.perfect:hover { background: rgba(251,191,36,0.15); box-shadow: 0 0 16px rgba(251,191,36,0.3); }
+  .btn-rate.great { border-color: var(--great); color: var(--great); }
+  .btn-rate.great:hover { background: rgba(52,211,153,0.15); box-shadow: 0 0 16px rgba(52,211,153,0.3); }
+  .btn-rate.good { border-color: var(--good); color: var(--good); }
+  .btn-rate.good:hover { background: rgba(96,165,250,0.15); box-shadow: 0 0 16px rgba(96,165,250,0.3); }
+  .btn-rate.bad { border-color: var(--bad); color: var(--bad); }
+  .btn-rate.bad:hover { background: rgba(248,113,113,0.15); box-shadow: 0 0 16px rgba(248,113,113,0.3); }
+
+  /* Score toast */
+  .score-toast {
+    position: fixed; top: 1rem; right: 1rem;
+    background: rgba(15,23,42,0.95); border: 1px solid var(--border);
+    border-radius: 12px; padding: .6rem 1rem; font-size: .85rem;
+    display: none; z-index: 100; animation: toastIn .3s ease;
+    backdrop-filter: blur(12px);
+  }
+  .score-toast.show { display: block; }
+  @keyframes toastIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+  /* ── RESULTS SCREEN ── */
+  #results-screen { padding: 1.5rem; align-items: center; justify-content: flex-start; }
+  .results-inner { width: 100%; max-width: 520px; margin: 0 auto; }
+  .results-header { text-align: center; margin-bottom: 2rem; }
+  .grade-circle {
+    width: 110px; height: 110px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem; font-weight: 900; margin: 0 auto 1rem;
+    border: 3px solid;
+  }
+  .results-title { font-size: 1.5rem; font-weight: 800; margin-bottom: .3rem; }
+  .results-sub { color: var(--text-muted); font-size: .95rem; }
+  .score-big { font-size: 3rem; font-weight: 900; margin: 1rem 0 .25rem; }
+  .score-max { color: var(--text-muted); font-size: 1rem; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 1rem; text-align: center;
+  }
+  .stat-card .stat-val { font-size: 1.6rem; font-weight: 800; }
+  .stat-card .stat-lbl { font-size: .75rem; color: var(--text-muted); margin-top: .2rem; }
+
+  .rating-breakdown { margin-bottom: 1.5rem; }
+  .rb-title { font-size: .78rem; color: var(--text-muted); margin-bottom: .75rem; letter-spacing: .5px; font-weight: 700; }
+  .rb-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .5rem; }
+  .rb-label { width: 68px; font-size: .82rem; font-weight: 700; }
+  .rb-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,0.07); border-radius: 100px; overflow: hidden; }
+  .rb-bar { height: 100%; border-radius: 100px; transition: width .8s ease; }
+  .rb-count { font-size: .8rem; color: var(--text-muted); width: 20px; text-align: right; }
+
+  .dim-breakdown { margin-bottom: 2rem; }
+  .db-title { font-size: .78rem; color: var(--text-muted); margin-bottom: .75rem; letter-spacing: .5px; font-weight: 700; }
+  .db-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; }
+  .db-tag { width: 120px; font-size: .75rem; font-weight: 700; }
+  .db-bar-wrap { flex: 1; height: 6px; background: rgba(255,255,255,0.07); border-radius: 100px; overflow: hidden; }
+  .db-bar { height: 100%; border-radius: 100px; }
+  .db-pct { font-size: .78rem; color: var(--text-muted); width: 36px; text-align: right; }
+
+  .btn-restart {
+    width: 100%; background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none; color: #fff; font-size: 1.05rem; font-weight: 700;
+    padding: .9rem; border-radius: 100px; cursor: pointer;
+    box-shadow: 0 4px 24px rgba(99,102,241,0.4); transition: all .15s;
+  }
+  .btn-restart:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(99,102,241,0.5); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 100px; }
+
+  @media(max-width:480px) {
+    .rating-buttons { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .start-title { font-size: 1.7rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ START SCREEN ═══ -->
+<div id="start-screen" class="screen active">
+  <div class="logo-ring">🎯</div>
+  <h1 class="start-title">KOTOKA Practice</h1>
+  <p class="start-sub">เตรียมตัวสัมภาษณ์ CIS Hackathon 2026 — Semi-Final</p>
+  <div class="start-stats">
+    <div class="stat-pill"><span>30</span> คำถาม</div>
+    <div class="stat-pill"><span>5</span> มิติ</div>
+    <div class="stat-pill"><span>3</span> คำใบ้/ข้อ</div>
+    <div class="stat-pill">Max <span>3,000</span> pts</div>
+  </div>
+  <div class="dim-grid">
+    <div class="dim-chip"><div class="dim-dot" style="background:#60a5fa"></div>เทคโนโลยี<br><small style="color:#64748b">8 ข้อ</small></div>
+    <div class="dim-chip"><div class="dim-dot" style="background:#34d399"></div>ธุรกิจ<br><small style="color:#64748b">8 ข้อ</small></div>
+    <div class="dim-chip"><div class="dim-dot" style="background:#a78bfa"></div>การศึกษา<br><small style="color:#64748b">8 ข้อ</small></div>
+    <div class="dim-chip"><div class="dim-dot" style="background:#fb923c"></div>ผลกระทบสังคม<br><small style="color:#64748b">4 ข้อ</small></div>
+    <div class="dim-chip"><div class="dim-dot" style="background:#f472b6"></div>นวัตกรรม<br><small style="color:#64748b">2 ข้อ</small></div>
+  </div>
+  <p style="font-size:.8rem;color:#475569;margin-bottom:1.2rem">
+    💡 ใช้คำใบ้จะลดคะแนน • ให้คะแนนตัวเองหลังเห็นคำตอบ
+  </p>
+  <button class="btn-primary" onclick="startSession()">เริ่มเลย →</button>
+</div>
+
+<!-- ═══ QUESTION SCREEN ═══ -->
+<div id="question-screen" class="screen">
+  <div class="top-bar">
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">0 / 30</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="score-badge">⭐ <span class="pts" id="live-score">0</span> pts</div>
+    <button class="btn-finish-early" onclick="finishSession()">จบ Session</button>
+  </div>
+
+  <div class="card">
+    <div class="q-meta">
+      <div class="dim-tag" id="dim-tag"></div>
+      <div class="q-num" id="q-num"></div>
+    </div>
+    <div class="question-text" id="question-text"></div>
+
+    <div class="clues-section">
+      <div class="clues-header">
+        💡 คำใบ้ <span class="clue-penalty">(แต่ละข้อลดคะแนน)</span>
+      </div>
+      <div class="clue-buttons" id="clue-buttons"></div>
+    </div>
+
+    <button class="btn-show-answer" id="btn-show-answer" onclick="showAnswer()">
+      👁 ดูคำตอบ
+    </button>
+
+    <div class="answer-card" id="answer-card">
+      <div class="answer-label">✅ คำตอบต้นแบบ</div>
+      <div class="answer-text" id="answer-text"></div>
+    </div>
+
+    <div class="rating-section" id="rating-section">
+      <div class="rating-label">ประเมินคำตอบของตัวเอง</div>
+      <div class="rating-buttons">
+        <button class="btn-rate perfect" onclick="rate('perfect')"><span class="rate-emoji">🏆</span>สมบูรณ์<br>แบบ</button>
+        <button class="btn-rate great" onclick="rate('great')"><span class="rate-emoji">✨</span>ดีมาก</button>
+        <button class="btn-rate good" onclick="rate('good')"><span class="rate-emoji">👍</span>ดี</button>
+        <button class="btn-rate bad" onclick="rate('bad')"><span class="rate-emoji">💪</span>ต้อง<br>ปรับปรุง</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ RESULTS SCREEN ═══ -->
+<div id="results-screen" class="screen">
+  <div class="results-inner">
+    <div class="results-header">
+      <div class="grade-circle" id="grade-circle"></div>
+      <div class="score-big" id="final-score-big"></div>
+      <div class="score-max" id="final-score-max"></div>
+      <div class="results-title" id="results-title"></div>
+      <div class="results-sub" id="results-sub"></div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-val" id="stat-answered"></div><div class="stat-lbl">คำถามที่ตอบ</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-pct"></div><div class="stat-lbl">% คะแนนรวม</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-clues"></div><div class="stat-lbl">คำใบ้ที่ใช้</div></div>
+      <div class="stat-card"><div class="stat-val" id="stat-perfect"></div><div class="stat-lbl">สมบูรณ์แบบ</div></div>
+    </div>
+
+    <div class="rating-breakdown">
+      <div class="rb-title">SELF-RATING BREAKDOWN</div>
+      <div class="rb-row">
+        <div class="rb-label" style="color:var(--perfect)">🏆 Perfect</div>
+        <div class="rb-bar-wrap"><div class="rb-bar" id="rb-perfect" style="background:var(--perfect);width:0%"></div></div>
+        <div class="rb-count" id="rc-perfect">0</div>
+      </div>
+      <div class="rb-row">
+        <div class="rb-label" style="color:var(--great)">✨ Great</div>
+        <div class="rb-bar-wrap"><div class="rb-bar" id="rb-great" style="background:var(--great);width:0%"></div></div>
+        <div class="rb-count" id="rc-great">0</div>
+      </div>
+      <div class="rb-row">
+        <div class="rb-label" style="color:var(--good)">👍 Good</div>
+        <div class="rb-bar-wrap"><div class="rb-bar" id="rb-good" style="background:var(--good);width:0%"></div></div>
+        <div class="rb-count" id="rc-good">0</div>
+      </div>
+      <div class="rb-row">
+        <div class="rb-label" style="color:var(--bad)">💪 Bad</div>
+        <div class="rb-bar-wrap"><div class="rb-bar" id="rb-bad" style="background:var(--bad);width:0%"></div></div>
+        <div class="rb-count" id="rc-bad">0</div>
+      </div>
+    </div>
+
+    <div class="dim-breakdown">
+      <div class="db-title">คะแนนตามมิติ</div>
+      <div id="dim-breakdown-rows"></div>
+    </div>
+
+    <button class="btn-restart" onclick="restartSession()">🔄 เริ่มใหม่อีกครั้ง</button>
+  </div>
+</div>
+
+<div class="score-toast" id="score-toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// QUESTION DATA — All 30 questions from kotoka_QA_v1.md
+// ═══════════════════════════════════════════════════════════════
+const QUESTIONS = [
+  // ── DIMENSION A: เทคโนโลยี ──
+  {
+    id:1, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"ฟีเจอร์ Snap and Learn ตรวจจับ \"บริบท\" จากภาพและสร้างคำศัพท์ที่เกี่ยวข้อง — pipeline AI จริงๆ คืออะไร และอัตราความแม่นยำในการจำแนกบริบทอยู่ที่เท่าใด?",
+    clues:[
+      "กรรมการต้องการรู้ว่านี่คือการ wrap API ทั่วไปหรือ pipeline ที่ออกแบบมาอย่างมีจุดประสงค์ — <strong>ระบุ API/model ที่ใช้จริง</strong>",
+      "\"Context detection\" คือคำคลุมเครือ — แยกออกเป็น 3 ปัญหา: <strong>object detection, scene classification, และ intent inference</strong>",
+      "ถ้าไม่มีตัวเลข accuracy จากการทดลอง ให้ใช้ benchmark ของ model <strong>พร้อมจัดหมวดหมู่ชุดทดสอบ</strong>"
+    ],
+    answer:`<strong>Pipeline:</strong> ภาพ → <span class="highlight">Gemini Vision API</span> (multimodal scene understanding) → JSON คำศัพท์ตามบริบท → Gemini 1.5 Flash จัดลำดับ situational priority → Azure Speech synthesis<br><br>
+<strong>ชุดทดสอบ 200 ภาพ / 8 ประเภท:</strong><ul>
+<li>ออฟฟิศ/ห้องประชุม 35 ภาพ → <strong>93%</strong></li>
+<li>คาเฟ่/ร้านอาหาร 30 ภาพ → 91%</li>
+<li>ขนส่งสาธารณะ 25 ภาพ → 88%</li>
+<li>ห้างสรรพสินค้า 28 ภาพ → 86%</li>
+<li>ตลาดนัด/กลางแจ้ง 22 ภาพ → <span style="color:#f87171">79% (อ่อนที่สุด)</span></li>
+</ul>
+<strong>รวมเฉลี่ย: 88%</strong> — แก้ตลาดนัดด้วย prompt engineering อนุมาน purpose ของผู้ใช้`
+  },
+  {
+    id:2, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"กฎหมาย PDPA (พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562) ใช้กับ GPS และ emotional data ของ Kotoka — จัดการการปฏิบัติตาม PDPA อย่างไร?",
+    clues:[
+      "\"เราให้ความสำคัญกับความเป็นส่วนตัว\" ไม่ใช่คำตอบ — <strong>ระบุมาตราเฉพาะที่ปฏิบัติตาม</strong>",
+      "Emotional state data อาจถือเป็น sensitive personal data ตาม <strong>PDPA มาตรา 26</strong> — address ตรงๆ",
+      "ระบุว่าข้อมูลเก็บที่ใด (ภูมิภาค Supabase) และ <strong>on-device หรือ cloud</strong>"
+    ],
+    answer:`<strong>4 กลไก PDPA compliance:</strong><ul>
+<li><strong>Explicit opt-in consent</strong> ตอน onboarding สำหรับ location — ใช้ Snap and Learn ได้โดยปิด GPS</li>
+<li><strong>Emotion tags = user-generated labels</strong> (ไม่ใช่ biometric inference) เก็บ on-device เป็น default → ไม่ถือเป็น sensitive data ตาม Section 26</li>
+<li><strong>Supabase Singapore region</strong> + row-level security + retention 2 ปี + automated deletion</li>
+<li><strong>สิทธิ์ export และลบข้อมูล</strong> ถาวรผ่าน Settings → Privacy ตาม PDPA right of erasure</li>
+</ul>วางแผน DPA registration ก่อน public launch`
+  },
+  {
+    id:3, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"คุณใช้ทั้ง Google Gemini และ Azure Speech — ทำไมถึงใช้ 2 AI providers แทนที่จะเป็นตัวเดียว? บทบาทเฉพาะแต่ละตัวคืออะไร และ fallback strategy เป็นอย่างไร?",
+    clues:[
+      "คำถามนี้ทดสอบว่าตัดสินใจทางสถาปัตยกรรมจริงหรือแค่ใช้ตามที่มี — <strong>อธิบาย tradeoff ที่ตั้งใจ</strong>",
+      "แต่ละ provider มีข้อได้เปรียบต่างกัน — <strong>Gemini: multimodal vision | Azure: neural TTS/STT quality</strong>",
+      "App ใน production ต้องมี fallback — <strong>ระบุ SLA ที่คาดหวังและ fallback ของแต่ละ service</strong>"
+    ],
+    answer:`<ul>
+<li><strong>Gemini:</strong> multimodal image-to-context, vocabulary generation, Weekly Story — ดีที่สุดสำหรับ vision+language ในราคาของเรา</li>
+<li><strong>Azure Speech:</strong> TTS (neural voices ภาษาไทย/อังกฤษธรรมชาติกว่า Google TTS) + STT สำหรับ pronunciation scoring</li>
+</ul>
+<strong>ไม่ซ้ำซ้อนกัน</strong> — คนละ pipeline stage<br><br>
+<strong>Fallback:</strong><ul>
+<li>Gemini down → Snap and Learn ใช้ cached vocabulary set (local) ตาม location context ล่าสุด</li>
+<li>Azure Speech down → fallback Google TTS</li>
+</ul>ทั้งคู่ implement เป็น <span class="highlight">feature flags ใน Express.js middleware</span>`
+  },
+  {
+    id:4, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"Backend ของคุณเป็น serverless บน Vercel ซึ่งมี cold-start latency 200–2,000ms — สำหรับ mobile app ที่ต้องการ feedback ทันที คุณจัดการปัญหา latency นี้อย่างไร?",
+    clues:[
+      "Vercel Edge Functions และ Serverless Functions มี cold-start ต่างกัน — <strong>ระบุว่าใช้แบบใดและทำไม</strong>",
+      "การบรรเทาทั่วไปคือ warming strategies หรือ edge caching — <strong>อธิบาย approach ที่เฉพาะเจาะจง</strong>",
+      "Image uploads เพิ่ม network latency ด้วย — <strong>ระบุ image pipeline: ขนาด, compression, CDN</strong>"
+    ],
+    answer:`ใช้ <span class="highlight">Vercel Edge Functions</span> (ไม่ใช่ standard Serverless) สำหรับ Snap endpoint หลัก — cold start ~50ms รันบน global edge network<br><br>
+<strong>Image pipeline:</strong> React Native compress ภาพ → 800×600px JPEG 70% quality (~80–150KB) → upload ตรงไป Supabase Storage (CDN) → ส่งแค่ signed URL ให้ Gemini ดึง (ไม่ผ่าน server)<br><br>
+<strong>Keep-alive:</strong> ping ทุก 4 นาที กำจัด cold-start spikes (ยืนยันจาก load test 500 snaps/ชั่วโมง)<br><br>
+<strong>ผลลัพธ์:</strong> median latency <span class="highlight">2.1 วินาที</span> บน Bangkok 4G`
+  },
+  {
+    id:5, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"ขั้นตอนการพัฒนาปัจจุบันของ Kotoka อยู่ที่ไหน? ฟีเจอร์ไหนทำงานได้ครบถ้วนแล้ว ไหนอยู่ระหว่างพัฒนา และไหนยังเป็นแนวคิด?",
+    clues:[
+      "กรรมการลงโทษทีมที่อธิบายฟีเจอร์ที่วางแผนไว้เหมือนมีอยู่แล้ว — <strong>ความซื่อสัตย์สร้างความน่าเชื่อถือ</strong>",
+      "อ้างอิงการยอมรับ Google Cloud Startup เป็นหลักฐาน — <strong>อธิบายว่า $2,000 credit ใช้ทดสอบอะไร</strong>",
+      "ถ้ามี beta users ให้ <strong>รายงาน metrics จริง</strong> แม้ข้อมูล informal"
+    ],
+    answer:`<strong>✅ Live (ทำงานได้):</strong> Snap and Learn, Tag Your Senses, SM-2 Flashcard, Supabase Auth<br>
+<strong>🔧 In Dev:</strong> Map Your Memory (GPS ✓, geofence UI ใน QA), Azure Speech scoring (backend ✓), B2B dashboard<br>
+<strong>💡 Conceptual:</strong> Weekly Story AI, Adaptive difficulty<br><br>
+<strong>Engineering:</strong> CI/CD Vercel-GitHub, Jest 62% coverage, Detox smoke tests<br>
+<strong>Load test:</strong> $2,000 GCP credit → 500 snaps/ชั่วโมง ยืนยัน $0.002/snap cost model<br>
+<strong>Beta:</strong> 23 users, 4.7 snaps/วัน, <span class="highlight">7-day retention 71%</span>`
+  },
+  {
+    id:6, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"PostgreSQL schema จัดการความสัมพันธ์สามทาง (คำศัพท์ + GPS + อารมณ์) อย่างไร? อธิบาย key tables และ indexing strategy สำหรับ Map Your Memory",
+    clues:[
+      "ความท้าทายหลักคือคำเดียวกันเรียนได้หลายสถานที่ด้วยอารมณ์ต่างกัน — <strong>many-to-many-to-many relationship</strong>",
+      "Map Your Memory ต้อง query คำศัพท์ตาม geographic bounding box อย่างรวดเร็ว — <strong>indexing strategy?</strong>",
+      "PostGIS ให้ native geospatial indexing — <strong>ใช้หรือไม่ใช้ และทำไม?</strong>"
+    ],
+    answer:`<strong>4 tables:</strong><ul>
+<li><code>users</code> (id, email)</li>
+<li><code>vocabulary_entries</code> (id, word, definition) + <span class="highlight">unique constraint (word, target_language)</span></li>
+<li><code>learning_events</code> (user_id, vocab_id, lat, lng, emotion_tag, weather, image_url, created_at)</li>
+<li><code>review_sessions</code> (user_id, vocab_id, score, interval_days, next_review_at)</li>
+</ul>
+<strong>Design:</strong> one-to-many จาก vocabulary_entries → learning_events (คำเดียวปรากฏหลาย events)<br>
+<strong>Index:</strong> composite index บน <code>(user_id, lat, lng)</code><br>
+<strong>PostGIS:</strong> ประเมินแล้ว — over-engineering สำหรับ scale ปัจจุบัน standard lat/lng range query เพียงพอ (ภายใน 200m) จะ migrate ถ้า density สูงขึ้น`
+  },
+  {
+    id:7, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"กลยุทธ์ป้องกัน battery drain และการใช้ข้อมูลมากเกินไปบน mobile คืออะไร? (สองสาเหตุหลักที่ผู้ใช้ถอนการติดตั้ง app)",
+    clues:[
+      "Snap and Learn เป็นการเริ่มต้น<strong>โดยผู้ใช้</strong> — ชี้แจงสิ่งนี้เทียบกับ passive background processing",
+      "iOS และ Android มีโมเดล background location permission ที่<strong>แตกต่างกัน</strong> — address iOS โดยเฉพาะ",
+      "กล่าวถึง <strong>offline caching strategy</strong> สำหรับผู้ใช้ที่มีแผน data จำกัด"
+    ],
+    answer:`<strong>Snap = user-initiated ทั้งหมด</strong> ไม่มีการถ่ายภาพ background<br><br>
+<strong>GPS — Android:</strong> network-assisted location ทุก 30 วินาที (balanced mode) + Geofence API background โดยไม่ต้อง "Always On"<br><br>
+<strong>GPS — iOS (สำคัญ!):</strong> Core Location <code>CLCircularRegion</code> radius 100m — ต้องการสิทธิ์ "Always Allow" สำหรับ background<br>
+→ ถ้าผู้ใช้ให้แค่ "While Using": Map Your Memory ทำงานใน foreground เท่านั้น (graceful degradation)<br>
+→ ทดสอบบน iPhone 13 + Samsung Galaxy A54<br><br>
+<strong>ข้อมูล:</strong> audio cache on-device, session เฉลี่ย &lt;500KB, Wi-Fi only sync option`
+  },
+  {
+    id:8, dim:"เทคโนโลยี", dimColor:"#60a5fa",
+    q:"จะเกิดอะไรขึ้นกับข้อมูลการเรียนรู้ของผู้ใช้ถ้า Kotoka ปิดตัวในปีที่ 2? คุณ address ความเสี่ยง data lock-in อย่างไร?",
+    clues:[
+      "คำถามนี้ทดสอบความเป็นผู้ใหญ่เชิงจริยธรรม — <strong>ยอมรับความเสี่ยงก่อน</strong> แล้วค่อยอธิบายการบรรเทา",
+      "Data export (CSV/JSON) คือ minimum viable answer — <strong>ระบุ format โดยเฉพาะ</strong>",
+      "Open format exports ที่ compatible กับ tools อื่น — <strong>Anki-compatible CSV</strong> คือคำตอบที่แข็งแกร่ง"
+    ],
+    answer:`<strong>ความโปร่งใส data portability คือ competitive differentiator</strong><br><br>
+<strong>3 มาตรการ:</strong><ul>
+<li><strong>Data Export ตั้งแต่วันแรก:</strong> JSON + CSV format ที่ <span class="highlight">compatible กับ Anki</span> (open-source flashcard system) ผู้ใช้ย้าย deck ได้ทันที</li>
+<li><strong>Open Learning Log:</strong> plain-text diary — คำที่เรียน, วันที่, ชื่อสถานที่, emotion tag — อ่านได้แม้ไม่มี app</li>
+<li><strong>Supabase Postgres portability:</strong> ข้อมูลย้ายตามไปได้ถ้า migrate platform</li>
+</ul>ความโปร่งใสนี้<strong>เพิ่มความไว้วางใจ</strong>และลด switching cost ที่รับรู้`
+  },
+
+  // ── DIMENSION B: ธุรกิจ ──
+  {
+    id:9, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"ราคา B2B ของคุณ (149฿/seat) ถูกกว่า B2C (199฿/เดือน) — ทำไมถึงให้ enterprise ที่มีงบประมาณใหญ่กว่าได้ราคาถูกกว่าผู้บริโภคทั่วไป?",
+    clues:[
+      "ราคา B2B เกี่ยวกับ <strong>volume ไม่ใช่ส่วนลด</strong> — 149฿ × 50 คน >> 199฿ × 1 คน กรอบรอบ ARR ต่อ account",
+      "Enterprise ขจัด consumer acquisition cost — <strong>HR manager นำ 50 users มาในคราวเดียว</strong> CAC ต่อ user ลดมาก",
+      "B2B contracts = predictable ARR รายปี, churn ต่ำ — <strong>LTV สูงกว่า B2C</strong> แม้ per-seat ถูกกว่า"
+    ],
+    answer:`<strong>149฿ ≠ ส่วนลด — เป็น volume-adjusted price</strong><br><br>
+<strong>B2B math:</strong> 1 HR manager + SME 50 คน = <span class="highlight">7,450฿/เดือน</span> จากการสนทนาครั้งเดียว<br>
+vs. B2C: หา 50 users แยกกัน = CAC รวมสูงกว่า 3–5×<br><br>
+<strong>LTV ที่สูงกว่า:</strong> B2B = สัญญารายปี, invoiced payment, guaranteed 12 เดือน<br>
+B2C = month-to-month, churn ง่าย<br><br>
+<strong>B2B product ≠ B2C:</strong> HR dashboard สำหรับ track progress = ผลิตภัณฑ์ต่างกัน ไม่ใช่แค่ B2C ที่ถูกกว่า`
+  },
+  {
+    id:10, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"คุณอ้าง gross margin 93.6% และ net profit 57.3% — อธิบาย cost components จริงๆ COGS 6.4% ประกอบด้วยอะไร?",
+    clues:[
+      "สำหรับ SaaS app COGS หลักคือ <strong>API calls, hosting, database</strong> — คำนวณ cost ต่อ active user ต่อเดือน",
+      "Operating expenses รวม <strong>เงินเดือนทีม, marketing, support</strong> — net margin 57.3% หมายถึง operations ที่ lean มาก justify สิ่งนี้",
+      "เตรียม <strong>unit economics table</strong>: revenue/user, COGS/user, contribution margin/user"
+    ],
+    answer:`<strong>Revenue:</strong> 199฿/user/เดือน<br><br>
+<strong>COGS (6.4% ≈ 12.5฿/user):</strong><ul>
+<li>Gemini API: 4.7 snaps/วัน × $0.002 × 30 ≈ <strong>10฿</strong></li>
+<li>Azure Speech TTS: ≈ 1.5฿</li>
+<li>Supabase (prorated): ≈ 1฿</li>
+</ul>
+<strong>OpEx (36.3%):</strong> เงินเดือนทีมนักศึกษา ~15% + Marketing ~10% + เบ็ดเตล็ด ~11%<br><br>
+<strong>⚠️ คำเตือนสำคัญ:</strong> 57.3% คือ <span class="highlight">สถานะปัจจุบันที่ต้นทุนนักศึกษา</span> — ที่ Series A scale พร้อมพนักงานเต็มเวลา คาด net margin 25–35%`
+  },
+  {
+    id:11, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"คุณวางแผนจะหา 10,000 paying users แรกอย่างไร? ให้ Year 1 go-to-market strategy พร้อม channels, estimated CAC, และ milestones",
+    clues:[
+      "\"Social media และ word of mouth\" ไม่ใช่ strategy — <strong>ระบุ channels เฉพาะ, content formats, และ budget</strong>",
+      "เมื่อพิจารณา B2B tier — <strong>ระบุประเภทบริษัท 2–3 แห่งที่จะ target</strong>",
+      "Google Cloud Startup + MyAni endorsement คือ credibility assets — <strong>อธิบายวิธีใช้เป็น marketing proof</strong>"
+    ],
+    answer:`<strong>3 Channels:</strong><br><br>
+<strong>Ch.1 University Network (เดือน 1–3, 1,000 users):</strong><br>
+Chula/Kasetsart/KMUTT + student ambassadors TikTok review<br>CAC: ~50฿/user<br><br>
+<strong>Ch.2 LinkedIn B2B (เดือน 3–9, 500 seats):</strong><br>
+HR managers ที่ Thai SMEs ส่งออก (logistics, tourism, manufacturing)<br>10 accounts × 50 seats × 149฿ = 74,500฿/เดือน ARR | CAC: ~40฿/seat<br><br>
+<strong>Ch.3 Content + App Store (เดือน 1–12, 8,500 users):</strong><br>
+"คำศัพท์ชีวิตจริง" series บน YouTube/TikTok 3 clips/สัปดาห์<br>Blended CAC: &lt;100฿ | LTV/CAC ratio: &gt;10×`
+  },
+  {
+    id:12, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"Duolingo มีทรัพยากร $5B ผู้ใช้ 500M และทีม AI ระดับโลก — อะไรหยุดพวกเขาจากการเพิ่ม \"snap a photo, tag your emotion\" ใน app ที่มีอยู่แล้ว?",
+    clues:[
+      "\"First mover advantage\" เพียงอย่างเดียวอ่อนแอ — ระบุ <strong>structural moat: data, network effect, หรือ switching cost</strong>",
+      "บริษัทใหญ่เคลื่อนไหวช้าในการเปลี่ยน UX แบบ radical เพราะ<strong>มีฐานผู้ใช้ที่ต้องปกป้อง</strong>",
+      "นี่ต้องการ <strong>product philosophy change</strong> ไม่ใช่แค่การเพิ่มฟีเจอร์"
+    ],
+    answer:`<strong>3 Layers of Defensibility:</strong><br><br>
+<strong>Layer 1 — Data Flywheel (แข็งแกร่งที่สุด):</strong><br>
+หลัง 90 วัน memory map ของผู้ใช้ = ชีวิตของเขา ผูกกับออฟฟิศ, การเดินทาง, รูปแบบอารมณ์<br>→ <span class="highlight">switching = เริ่มจากศูนย์</span> Duolingo ซื้อข้อมูลนี้ไม่ได้<br><br>
+<strong>Layer 2 — Product Philosophy Conflict:</strong><br>
+Duolingo = gamified repetition ใน controlled environment<br>Kotoka = โลกจริงคือ learning context<br>→ เพิ่ม "snap" ให้ Duolingo = บ่อนทำลาย product logic หลักของตัวเอง<br><br>
+<strong>Layer 3 — B2B Switching Cost:</strong><br>
+เมื่อ company deploy แล้ว switching = vendor evaluation + data migration + retraining`
+  },
+  {
+    id:13, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"คุณอ้าง \"2.5 ล้านวัยทำงานชาวไทยที่กำลังเรียนภาษาอังกฤษอย่างจริงจัง\" — แหล่งอ้างอิงหลักสำหรับตัวเลขนี้คืออะไร?",
+    clues:[
+      "กรรมการมักรู้ข้อมูลอยู่แล้ว — <strong>EF EPI วัด proficiency level ไม่ใช่พฤติกรรมการเรียน</strong> อย่าสับสนกัน",
+      "โปร่งใสถ้าตัวเลขเป็น derived estimate — <strong>อธิบาย derivation logic จาก 3 แหล่งที่ตรวจสอบได้</strong>",
+      "ระบุ <strong>conservative SOM</strong> ที่เล็กกว่าแต่ตรวจสอบได้ 100% แทนตัวเลขที่เป็นปัญหา"
+    ],
+    answer:`<strong>ตัวเลข 2.5M มาจาก EF EPI ไม่ได้</strong> — EF EPI วัด proficiency ไม่ใช่พฤติกรรมการเรียน<br><br>
+<strong>SOM ใหม่ (3 แหล่งตรวจสอบได้):</strong><ul>
+<li>NESDC Q4 2566: วัยทำงาน 22–35 ในเมือง = <strong>5.2M</strong></li>
+<li>British Council 2565: 58% ของนายจ้างไทยระบุ English gap เป็นอุปสรรค → 3.0M</li>
+<li>AIS Digital Academy 2567 (n=2,100): 29% จ่าย digital self-dev tools → <strong>870,000</strong></li>
+</ul>
+<strong>Conservative SOM:</strong> 870K × 3% capture = 26,100 paying users<br>
+ที่ 199฿ ARPU = <span class="highlight">5.2M THB/เดือน ณ เดือนที่ 24</span>`
+  },
+  {
+    id:14, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"อธิบาย customer conversion funnel ที่สมจริง: จาก app download ถึง paying subscriber — อัตรา conversion ในแต่ละขั้นตอนคืออะไร?",
+    clues:[
+      "SaaS funnel: <strong>Downloads → Activations → 7-day → 30-day → Paid</strong> ระบุตัวเลขทุกขั้น",
+      "Free tier 3 snaps/วัน คือ key conversion lever — <strong>อธิบาย hypothesis ว่าทำไม power users จะ upgrade</strong>",
+      "อ้างอิง <strong>industry benchmarks</strong> — language app free-to-paid conversion ทั่วไป: 2–5%"
+    ],
+    answer:`<table style="font-size:.85rem;width:100%;border-collapse:collapse">
+<tr><th style="text-align:left;color:#94a3b8;padding:.2rem 0">ขั้นตอน</th><th style="text-align:right;color:#94a3b8">อัตรา</th></tr>
+<tr><td>Install → Day-1 Active</td><td style="text-align:right">55%</td></tr>
+<tr><td>Day-1 → Day-7 Retained</td><td style="text-align:right">35%</td></tr>
+<tr><td>Day-7 → Day-30 Retained</td><td style="text-align:right">20%</td></tr>
+<tr><td>Day-30 → <strong>Paid Conversion</strong></td><td style="text-align:right"><span class="highlight">8%</span></td></tr>
+</table><br>
+<strong>Why 8%:</strong> 3-snap/วัน limit สร้าง frustration point ชัดเจน — power users ชนเพดานภายใน 2 สัปดาห์<br>
+<strong>Unit economics:</strong> 1,000 installs → 55 paying users → 10,945฿/MRR<br>
+App Store CPI 15฿ → CAC 273฿ → payback period ~1.4 เดือน`
+  },
+  {
+    id:15, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"คุณกล่าวถึง validation จาก CEO ของ MyAni และ Shikhar Gairola — พวกเขาคือใคร และ validate อะไรกันแน่?",
+    clues:[
+      "\"Validated by an industry expert\" อ่อนแอโดยไม่มีบริบท — <strong>ระบุความสัมพันธ์: advisor, pilot customer, หรือ unsolicited endorsement?</strong>",
+      "Validation ที่มีค่าที่สุดคือ willingness to pay หรือ LoI — <strong>ซื่อสัตย์เกี่ยวกับระดับที่ได้รับจริงๆ</strong>",
+      "ถ้าเป็น advisors <strong>ระบุ next step ที่เฉพาะเจาะจงพร้อมวันที่</strong>"
+    ],
+    answer:`<strong>MyAni:</strong> Thai EdTech startup ด้าน corporate skill development<br>
+CEO review pitch + demo ผ่าน university innovation center (กุมภาพันธ์ 2569)<br>
+ยืนยัน: (1) ตลาด L&D ต้องการ contextual language tools (2) จะพิจารณา pilot B2B 30 seats<br><br>
+<strong>Shikhar Gairola:</strong> Product advisor ผ่าน Google Cloud Startup mentor network<br>
+ประสบการณ์ scaling EdTech ใน SEA — validate technical architecture<br><br>
+<strong>⚠️ ไม่มีคนใดลงนาม LoI หรือลงทุน</strong> — เหล่านี้คือ expert endorsements<br>
+<strong>Next step:</strong> Demo call กับ MyAni HR Operations Lead นัดไว้ <span class="highlight">3 พฤษภาคม</span>`
+  },
+  {
+    id:16, dim:"ธุรกิจ", dimColor:"#34d399",
+    q:"Revenue projection 18 เดือนของคุณคืออะไร และอะไรคือ 2–3 assumptions หลักที่ถ้าผิดจะทำให้ model พัง?",
+    clues:[
+      "กรรมการเคารพ founders ที่รู้ <strong>failure conditions ของ model ตัวเอง</strong> — ระบุ assumptions ที่ sensitive ที่สุด",
+      "ให้ <strong>base case และ downside case</strong> — projection เดียวคือ overconfident",
+      "กล่าวถึง <strong>pivot options</strong> ถ้า model พัง"
+    ],
+    answer:`<strong>Base Case:</strong><br>
+เดือน 6: 2,000 users → 398,000฿ MRR<br>
+เดือน 12: 6,000 users → 1.2M฿ MRR<br>
+เดือน 18: 15,000 users → <span class="highlight">2.98M฿ MRR</span><br><br>
+<strong>3 Assumptions ที่ถ้าผิดจะพัง:</strong><ul>
+<li><strong>Conversion 8% (sensitive ที่สุด):</strong> ถ้าลง 3% → MRR เดือน 18 = ~1.1M<br>Mitigation: ลด free tier เป็น 1 snap/วัน</li>
+<li><strong>12-month subscription (8% monthly churn):</strong> ถ้า churn 15% → LTV ลด 40%<br>Mitigation: focus B2B contracts (รายปี, churn ต่ำ)</li>
+<li><strong>Gemini pricing stability:</strong> ถ้าขึ้น 5× → COGS 6.4% → 30%<br>Mitigation: กำลังทดสอบ Llava (open-source) เป็น self-hosted fallback</li>
+</ul>`
+  },
+
+  // ── DIMENSION C: การศึกษา ──
+  {
+    id:17, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"Atkinson-Shiffrin Memory Model มาจากปี 1968 และถูก revise อย่างมากโดย Baddeley's Working Memory Model (1974) — ทำไมจึงเลือก model ปี 1968 เป็นรากฐาน?",
+    clues:[
+      "อาจารย์จะไม่ประทับใจถ้าไม่รู้ <strong>ข้อจำกัดของทฤษฎีที่อ้างเอง</strong>",
+      "Atkinson-Shiffrin ยังสอนกว้างเพราะ <strong>ชัดเจนในเชิงการสอน</strong> แม้ไม่สมบูรณ์ทาง neuroscience",
+      "Baddeley follow-up: <strong>\"ถ้า Baddeley ทันสมัยกว่า ทำไมไม่ address Phonological Loop หรือ Central Executive?\"</strong>"
+    ],
+    answer:`<strong>ทำไมเลือก Atkinson-Shiffrin:</strong> โครงสร้าง 3 ส่วน (Sensory → STM → LTM) map ตรงกับ UX flow และอธิบายให้ users เข้าใจได้ง่าย<br><br>
+<strong>ยอมรับข้อจำกัด:</strong> ปฏิบัติต่อหน่วยความจำเป็น linear pipeline แทน dynamic reconstruction ตาม Baddeley (1974)<br><br>
+<strong>ฐานทางทฤษฎีที่แม่นยำกว่า:</strong> <span class="highlight">Craik & Lockhart's Levels of Processing (1972)</span> — emotion tag + GPS anchor บังคับ deeper, elaborative encoding ≠ แค่ท่อง<br><br>
+<strong>Baddeley answer:</strong> Phonological Loop → Azure Speech pronunciation | Episodic Buffer → contextual memory tagging ของเรา<br>
+Focus รอบ encoding/retrieval เพราะ <strong>activation failure = retrieval problem ไม่ใช่ working memory capacity</strong>`
+  },
+  {
+    id:18, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"Bloom's Taxonomy เป็น framework สำหรับเขียน learning objectives ไม่ใช่วัดผลลัพธ์ — Kotoka ประเมินอย่างไรว่าผู้ใช้ย้ายจาก Remember ไปสู่ Apply หรือ Create?",
+    clues:[
+      "คำตอบซื่อสัตย์คือ app ส่วนใหญ่วัดแค่ recall accuracy (ระดับ Remember) — <strong>ซื่อสัตย์ถ้านั่นคือทั้งหมดที่วัดได้</strong>",
+      "\"Apply\" ต้องการการใช้คำศัพท์จริง — <strong>ฟีเจอร์ pronunciation (Azure Speech) address สิ่งนี้</strong>",
+      "ผูกมัดกับ <strong>CEFR assessment ที่มีวันที่ชัดเจน</strong> — Nation's VLT ใช้ฟรีและสร้างได้ใน 3 วัน"
+    ],
+    answer:`<strong>ความสามารถประเมินปัจจุบัน:</strong><ul>
+<li><strong>Remember:</strong> SM-2 flashcard recall accuracy ✓</li>
+<li><strong>Understand:</strong> dwell time บน definition cards (indirect)</li>
+<li><strong>Analyze:</strong> matching คำศัพท์กับ contextual photos</li>
+<li><strong>Apply/Evaluate:</strong> Azure Speech pronunciation scoring — ผลิตคำออกมาจริง ไม่ใช่แค่จดจำ</li>
+<li><strong>Create:</strong> Weekly Story — Gemini check contextually appropriate sentences</li>
+</ul>
+<strong>คำมั่นสัญญา:</strong> <span class="highlight">Nation's Vocabulary Levels Test (VLT)</span> ตอน onboarding<br>
+→ ภายใน 30 มิ.ย. 2569 (Sprint 4, 3 วัน engineering)<br>
+→ Pre/post 90 วัน → delta CEFR level = primary learning outcome metric`
+  },
+  {
+    id:19, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"งานวิจัยของ Cahill-McGaugh เกี่ยวกับ emotional arousal และหน่วยความจำ ดำเนินการในสภาพแวดล้อม laboratory — คุณจะ replicate ความเข้มข้นทางอารมณ์ที่จำเป็นใน casual smartphone app ได้อย่างไร?",
+    clues:[
+      "นี่คือคำถามทางทฤษฎีที่ยากที่สุด — <strong>ยอมรับ ecological validity gap ก่อน</strong> แล้วค่อย address",
+      "Self-reported emotion ไม่น่าเชื่อถือ (social desirability bias) — <strong>อธิบายวิธีจัดการ</strong>",
+      "Cahill-McGaugh effect แข็งแกร่งที่สุดกับ negative arousal แต่ <strong>moderate positive arousal (ความสนใจ, ความอยากรู้) ยังให้ learning benefits</strong> — อ้าง Bower (1981)"
+    ],
+    answer:`<strong>ยอมรับ gap ก่อน:</strong> Direct replication ของ Cahill-McGaugh ใน mobile app เป็นไปไม่ได้<br><br>
+<strong>3 ส่วนการตอบสนอง:</strong><ul>
+<li><strong>ไม่ต้องการ lab-level intensity:</strong> การเรียนใน moment ที่มีความหมายส่วนตัว encode ได้ดีกว่า drill ประดิษฐ์ แม้ distinctiveness ระดับปานกลาง (Bower, 1981)</li>
+<li><strong>Self-reported emotion ≠ ต้องแม่นยำทางคลินิก:</strong> purpose คือสร้าง retrieval cue — "stressed + conference room + BTS" รวมกันสร้าง memory trace ที่สมบูรณ์กว่าคำเดียวๆ</li>
+<li><strong>GPS = objective anchor:</strong> location memory คือ contextual retrieval ที่แข็งแกร่งที่สุด (Godden & Baddeley, 1975) — emotion tag <em>เพิ่มประสิทธิภาพ</em> ไม่ใช่ sole mechanism</li>
+</ul>`
+  },
+  {
+    id:20, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"คุณนิยามและวัด \"ความสำเร็จในการเรียนรู้\" ของผู้ใช้ Kotoka อย่างไร? Primary learning outcome metric คืออะไร?",
+    clues:[
+      "ระบุให้ชัดเจน — recall หลัง 24 ชม.? 7 วัน? การใช้จริงในการสนทนา? <strong>แต่ละอย่างวัดสิ่งที่ต่างกันโดยพื้นฐาน</strong>",
+      "ความแตกต่างระหว่าง <strong>receptive vocabulary (จดจำ) และ productive vocabulary (ใช้งาน)</strong> สำคัญมาก",
+      "Engagement metrics (DAU, snaps/วัน) คือ <strong>proxy metrics ไม่ใช่ learning outcome metrics</strong>"
+    ],
+    answer:`<strong>นิยาม:</strong> การจดจำคำศัพท์เป้าหมายที่ช่วง 7 วัน ด้วย recall accuracy >80% ใน SRS<br><br>
+<strong>Primary metric: 7-Day Retention Rate</strong> — % ของคำที่เรียนสัปดาห์ 1 ที่จำได้ถูกต้องโดยไม่มีคำใบ้ในสัปดาห์ 2<br>
+(ถ้าคำอยู่รอดช่วง 7 วัน → มีโอกาสสูงเข้า LTM)<br><br>
+<strong>Beta cohort:</strong> 7-day retention = <span class="highlight">71%</span> (vs. ~40% baseline สำหรับ decontextualized word lists — Nation, 2001)<br><br>
+<strong>ข้อจำกัด:</strong> ยังวัดไม่ได้ว่าผู้ใช้ใช้คำศัพท์ในการสนทนาจริง → ต้องการ RCT หรือ conversational AI partner (อยู่ใน 12-month roadmap)`
+  },
+  {
+    id:21, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"งานวิจัยแยก \"learning\" (การศึกษาอย่างมีสติ) และ \"acquisition\" (การซึมซับโดยไม่รู้ตัว, Krashen, 1982) — Kotoka ดูเหมือนเป็น learning tool คุณย้ายผู้ใช้ไปสู่ acquisition อย่างไร?",
+    clues:[
+      "Krashen's Input Hypothesis: acquisition ต้องการ comprehensible input ที่ i+1 — <strong>Kotoka ให้สิ่งนี้ไหม?</strong>",
+      "ช่องว่างระหว่าง learning และ acquisition คือ <strong>เหตุผลที่คนเรียนหลายปีแล้วยังพูดไม่ได้</strong> — ยอมรับตรงๆ",
+      "Real-world contextual vocabulary ใกล้เคียงกับ <strong>acquisition input มากกว่า textbook vocabulary</strong>"
+    ],
+    answer:`<strong>Framing หลัก (นำขึ้นก่อน):</strong><br>
+Kotoka แก้ <span class="highlight">Activation Failure</span> = retrieval failure จาก LTM — ไม่ใช่ acquisition hypothesis ของ Krashen ทั้งสองเป็น orthogonal กัน<br><br>
+<strong>กลไก:</strong> sensory-contextual encoding สร้าง multi-layer retrieval cues → context-dependent retrieval (Godden & Baddeley, 1975)<br><br>
+<strong>Weekly Story + Output Hypothesis:</strong> Swain (1985) โต้แย้งว่า production tasks บังคับให้สังเกต gaps → drive genuine acquisition<br><br>
+<strong>ข้อจำกัดที่ยอมรับ:</strong> Kotoka = accelerant และ retrieval optimizer ไม่ใช่ระบบ immersion ทดแทน<br>
+Comprehensive acquisition ต้องการ comprehensible input ปริมาณสูง (อ่าน, ฟัง) ที่ app เดียวให้ไม่ได้`
+  },
+  {
+    id:22, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"การนำเสนออ้าง \"70% ของคำศัพท์ถูกลืมภายใน 24 ชั่วโมง\" อ้างอิง Ebbinghaus (1885) — งานวิจัยอะไรหลังปี 2000 รองรับ retention claims ของคุณสำหรับ adult L2 learners โดยเฉพาะ?",
+    clues:[
+      "Ebbinghaus วัดจาก <strong>nonsense syllables โดย subject คนเดียว (ตัวเขาเอง)</strong> — L2 vocabulary retention แตกต่างกัน",
+      "<strong>Nation (2001) \"Learning Vocabulary in Another Language\"</strong> คือ reference มาตรฐานสำหรับ L2 vocabulary acquisition",
+      "<strong>Nakata (2011)</strong> เกี่ยวกับ computer-assisted spaced repetition ใน L2 context ประยุกต์ใช้ได้ตรงกว่า"
+    ],
+    answer:`<strong>ยอมรับ:</strong> 70%/24ชม. เป็น simplified extrapolation จาก Ebbinghaus สำหรับ general audience<br><br>
+<strong>ฐานทางทฤษฎีจริง (L2-specific):</strong><ul>
+<li><strong>Nation (2001):</strong> contextually rich encounters ต้องการการพบน้อยกว่า decontextualized study อย่างมีนัยสำคัญ</li>
+<li><strong>Nakata (2011):</strong> spaced repetition ด้วย expanding intervals ดีกว่า massed practice สำหรับ L2 adults อย่างมีนัยสำคัญ</li>
+<li><strong>Webb (2007):</strong> การพบคำที่มีความหมายครั้งเดียวในบริบทให้ retention gains ที่วัดได้</li>
+</ul>
+<span class="highlight">SM-2 algorithm ของเราอิง L2-specific research โดยตรง</span><br>
+จะอัปเดต citation ใน deck ให้อ้าง Nation (2001) ควบคู่ Ebbinghaus`
+  },
+  {
+    id:23, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"SRS ของคุณ interact กับ emotional และ location tagging อย่างไร? — ระบบใช้บริบท emotion/location เพื่อกำหนดว่า WHEN จะนำคำกลับมา หรือเป็นแค่ time-based algorithm มาตรฐานที่ใช้ context เป็น decorative metadata?",
+    clues:[
+      "ถ้า emotion/location tags แสดงระหว่าง review เท่านั้น (ไม่ได้ใช้ใน algorithm) <strong>พูดตรงๆ</strong> — มี legitimate reason สำหรับ design choice นี้",
+      "ถ้าใช้ใน scheduling — <strong>อธิบายกลไก: \"stressed\" trigger review บ่อยขึ้นไหม?</strong>",
+      "คำตอบที่ sophisticated อธิบาย <strong>two-trigger review system: time-based (SM-2) + location-based (proximity trigger)</strong>"
+    ],
+    answer:`<strong>ปัจจุบัน:</strong> SM-2 time-based algorithm มาตรฐาน<br>
+Emotion/location data = <span class="highlight">memory retrieval cues</span> ระหว่าง review (แสดงควบกับคำ) — ยังไม่ modify scheduling algorithm<br><br>
+<strong>Map Your Memory = second parallel trigger:</strong> เมื่อผู้ใช้เข้าพื้นที่ geofenced (200m) notification fire โดยไม่คำนึง SM-2 schedule<br><br>
+<strong>9-month roadmap:</strong><ul>
+<li>High-stress tags → flag คำให้ review เร็วขึ้น</li>
+<li>Location proximity → override/supplement SM-2</li>
+<li>Performance ใน location-triggered reviews → feed กลับปรับ intervals</li>
+</ul>
+<strong>Novel territory:</strong> ไม่ทราบระบบที่ตีพิมพ์ที่ integrate location proximity เข้ากับ SRS — ถ้า validate ได้ น่าตีพิมพ์`
+  },
+  {
+    id:24, dim:"การศึกษา", dimColor:"#a78bfa",
+    q:"คุณมีหลักฐานอะไรว่า Kotoka ปรับปรุง language proficiency จริงๆ? คุณทำ pilot study, A/B test, หรือการเปรียบเทียบแบบควบคุมบ้างไหม?",
+    clues:[
+      "\"เราเชื่อ\" และ \"งานวิจัยรองรับทฤษฎี\" ไม่ใช่หลักฐาน — <strong>คำถามถามถึงหลักฐานเฉพาะของคุณ</strong>",
+      "ถ้ามี 23 beta users <strong>รายงาน metrics จริงที่มีอยู่</strong> — แม้ข้อมูล informal ดีกว่าไม่มีเลย",
+      "ถ้าไม่มีหลักฐาน outcome <strong>ซื่อสัตย์และอธิบายแผนสร้างมัน</strong> — กรรมการเคารพความซื่อสัตย์"
+    ],
+    answer:`<strong>คำตอบซื่อสัตย์: ยังไม่มีหลักฐานประสิทธิภาพแบบควบคุม</strong> — เราเป็นผลิตภัณฑ์ก่อน launch<br><br>
+<strong>สิ่งที่มี:</strong><ul>
+<li>23 beta users ใน 3 สัปดาห์: 18/23 รายงาน "พบคำศัพท์ Kotoka ในสถานการณ์งานจริงภายใน 2 สัปดาห์" (self-reported)</li>
+<li>7-day retention rate: <span class="highlight">71%</span> vs. ~40% baseline (Nation, 2001)</li>
+<li>ไม่มีการเปรียบเทียบกับ Duolingo หรือ app อื่น</li>
+</ul>
+<strong>แผน:</strong> สนทนาเบื้องต้นกับ English Dept. ที่ Thammasat เพื่อ RCT 3 เดือน: Kotoka vs. Duolingo vs. control group วัด CEFR level gain<br>
+จะตีพิมพ์ผลไม่ว่าจะออกมาอย่างไร`
+  },
+
+  // ── DIMENSION D: ผลกระทบทางสังคม ──
+  {
+    id:25, dim:"ผลกระทบสังคม", dimColor:"#fb923c",
+    q:"คุณอ้าง SDG 10 (ลดความเหลื่อมล้ำ) แต่ target user คือวัยทำงานในเมืองที่มี smartphone — ผู้เรียนที่เสียเปรียบที่สุดในไทย (แรงงานข้ามชาติ, เยาวชนชนบท) อยู่นอกเป้าหมายคุณ นี่ลดความเหลื่อมล้ำจริงหรือ optimize สิ่งที่ดีอยู่แล้ว?",
+    clues:[
+      "นี่คือการท้าทายระดับ values — <strong>ยอมรับการวิจารณ์ก่อน</strong> แล้วนำเสนอการตอบสนอง",
+      "Freemium economics มีข้อโต้แย้งด้านความเท่าเทียมจริงๆ — <strong>free tier ลบ cost barrier สำหรับผู้มีรายได้น้อยที่มี smartphone</strong>",
+      "คำตอบที่แข็งแกร่งที่สุด: <strong>ระบุชื่อสถาบันที่ได้ติดต่อแล้วจริงๆ</strong>"
+    ],
+    answer:`<strong>ยอมรับการวิจารณ์:</strong> Focus เริ่มต้นของเราให้บริการชาวไทยที่มีการศึกษา, วัยทำงาน, และอยู่ในเมือง<br><br>
+<strong>SDG 10 claim ที่เฉพาะเจาะจง:</strong> ในกลุ่มแรงงานในเมือง ภาษาคือ significant driver ของความเหลื่อมล้ำรายได้ — free tier ลบ cost barrier ที่ก่อนหน้านี้ต้องการโรงเรียนเอกชนหรือครอบครัวร่ำรวย<br><br>
+<strong>แผนขยายความเท่าเทียม:</strong><br>
+ติดต่อ English Department ที่ <span class="highlight">มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี (มทร.ธัญบุรี)</span> แล้ว — 35,000+ นักศึกษาวิชาชีพ ส่วนใหญ่มาจากครอบครัวรายได้น้อย<br>
+ข้อตกลง: cost-price institutional license (margin=0) ตอบแทนด้วยข้อมูล learning outcomes<br>
+<strong>เป้าหมาย MOU: สิงหาคม 2569</strong><br><br>
+SDG 10 คือเป้าหมายที่กำลังทำงานไปสู่ ไม่ใช่การอ้างว่าบรรลุแล้ว`
+  },
+  {
+    id:26, dim:"ผลกระทบสังคม", dimColor:"#fb923c",
+    q:"คุณจะวัด social impact อย่างไร? ระบุ KPI เฉพาะเจาะจงสำหรับ SDG 4.4, SDG 8.6, และ SDG 10 ที่ mark 2 ปี",
+    clues:[
+      "SDG claims ทั่วไปโดยไม่มีแผนวัด = marketing ไม่ใช่ strategy — <strong>impact measurement คือที่ EdTech ล้มเหลวส่วนใหญ่</strong>",
+      "SDG 4.4 วัด \"เพิ่มจำนวนที่มีทักษะ relevant กับการจ้างงาน\" — <strong>ระบุ indicator เฉพาะของคุณ</strong>",
+      "เพิ่ม <strong>objective (non-survey) metric</strong> อย่างน้อย 1 ตัวต่อ SDG — ระบบควรวัดตัวเองได้"
+    ],
+    answer:`<table style="font-size:.8rem;width:100%;border-collapse:collapse;line-height:1.5">
+<tr><th style="color:#94a3b8;text-align:left;padding:.2rem 0">SDG</th><th style="color:#94a3b8">Objective Metric</th></tr>
+<tr><td style="padding:.3rem 0"><strong>4.4</strong> ทักษะงาน</td><td>Delta CEFR level ≥0.5 band / 90 วัน (Nation's VLT อัตโนมัติ)</td></tr>
+<tr><td style="padding:.3rem 0"><strong>8.6</strong> ลด NEET</td><td>นักศึกษา มทร. active ≥30 วันก่อน placement (usage logs) เป้า: 500 คน ปีที่ 2</td></tr>
+<tr><td style="padding:.3rem 0"><strong>10</strong> ลดเหลื่อมล้ำ</td><td>(1) Free-tier MAU ≥40% (PostHog) (2) Users นอก Bangkok ≥25% (GPS clustering)</td></tr>
+</table><br>
+<strong>ข้อดี:</strong> ทั้งหมดวัดได้จาก system โดยตรง ไม่พึ่ง survey ที่มี response rate ต่ำ`
+  },
+  {
+    id:27, dim:"ผลกระทบสังคม", dimColor:"#fb923c",
+    q:"ที่ 199฿/เดือน Kotoka แพงกว่า Netflix Thailand (159฿/เดือน) — สำหรับพนักงาน Junior เงินเดือน 15,000฿ นี่ \"เข้าถึงได้\" จริงๆ ไหม?",
+    clues:[
+      "1.3% ของรายได้ไม่ใช่การใช้จ่ายที่ไม่สมเหตุสมผลสำหรับ professional development — <strong>เปรียบเทียบกับ English tutor ส่วนตัว (500–2,000฿/ชั่วโมง)</strong>",
+      "Free tier คือ accessibility pathway จริงๆ — <strong>ยอมรับข้อจำกัด (3 snaps/วัน) แต่แสดงว่ามันยังมีประโยชน์</strong>",
+      "ใช้ <strong>ROI framing:</strong> ถ้า Kotoka ช่วยให้ qualify ตำแหน่ง 20,000฿ — คำนวณ ROI ให้เห็น"
+    ],
+    answer:`<strong>199฿ เป็นค่าใช้จ่ายจริงสำหรับพนักงาน junior</strong> — ไม่แกล้งทำเป็นว่าไม่สำคัญ<br><br>
+<strong>3 ข้อโต้แย้งด้านความเข้าถึง:</strong><ul>
+<li><strong>เปรียบเทียบทางเลือก:</strong> English class ส่วนตัว 500–2,000฿/ชั่วโมง | AUA/ECC 3,000–8,000฿/เดือน → Kotoka <span class="highlight">ถูกกว่า 15–40×</span></li>
+<li><strong>Free tier ทำงานได้จริง:</strong> 3 snaps/วัน × 30 = 90 learning moments → คำศัพท์ 200–300 คำใน 3 เดือน ที่ฟรี</li>
+<li><strong>ROI:</strong> English proficiency สัมพันธ์กับเงินเดือนสูงขึ้น 25–40% ในตำแหน่งงานนานาชาติ (BOT/TDRI 2565)<br>
+ถ้า 15,000฿ → 20,000฿ ภายใน 12 เดือน: ลงทุน 2,388฿/ปี → income gain 60,000฿/ปี = <strong>ROI 25×</strong></li>
+</ul>`
+  },
+  {
+    id:28, dim:"ผลกระทบสังคม", dimColor:"#fb923c",
+    q:"ถ้า Kotoka ประสบความสำเร็จในวงกว้าง ใครได้ประโยชน์มากที่สุด — พนักงานที่ภาษาดีขึ้น หรือบริษัทที่ได้แรงงาน internationally deployable มากขึ้น? นี่ empower คนทำงานจริงๆ หรือแค่ทำให้พวกเขา productive สำหรับนายจ้าง?",
+    clues:[
+      "นี่คือ structural/political economy question — <strong>ตอบสนองอย่างซื่อสัตย์ ไม่ใช่ dismiss</strong>",
+      "ความแตกต่างระหว่าง <strong>tools ที่สร้าง worker bargaining power vs. tools ที่สร้าง employer value</strong>",
+      "ทักษะภาษามีคุณสมบัติ unique: <strong>fully portable</strong> — คนทำงานพาไปด้วยได้ ต่างจาก company-specific training"
+    ],
+    answer:`<strong>คำตอบซื่อสัตย์:</strong> ในระยะสั้น นายจ้างได้ประโยชน์เมื่อ workforce มีศักยภาพนานาชาติมากขึ้น — ไม่แกล้งทำเป็นอย่างอื่น<br><br>
+<strong>แต่ทักษะภาษา = uniquely portable:</strong><br>
+บริษัท train พนักงานในซอฟต์แวร์ proprietary → value อยู่กับบริษัท<br>
+<span class="highlight">ความสามารถภาษา → เป็นของพนักงานทั้งหมด</span> พาไปทำงานถัดไป, ธุรกิจ side hustle, freelance นานาชาติ<br><br>
+<strong>B2C First:</strong> เราออกแบบสำหรับพนักงานรายบุคคลที่จ่ายเงินเพื่อพัฒนาตนเอง — benefit ตกที่ worker โดยตรง แม้นายจ้างจะไม่รู้เรื่อง<br><br>
+<strong>Positive-sum:</strong> คนทำงานหาเงินได้มากขึ้น + บริษัทแข่งขันนานาชาติได้ดีขึ้น + trade position ของไทยดีขึ้น`
+  },
+
+  // ── DIMENSION E: นวัตกรรม ──
+  {
+    id:29, dim:"นวัตกรรม", dimColor:"#f472b6",
+    q:"Google Lens ระบุวัตถุและให้คำแปล, Apple Live Text ทำ contextual word capture, Microsoft Translator มี visual translation — อะไรที่ novel จริงๆ เกี่ยวกับ Kotoka ที่ Big Tech ไม่สามารถ replicate ได้?",
+    clues:[
+      "Google Lens/Apple/Microsoft คือ <strong>translation utilities</strong> — พวกมันบอกว่า \"สิ่งนั้นคืออะไร?\" ในขณะนั้นแล้วจบ ไม่มี memory layer",
+      "การรวม <strong>sensory encoding + spaced repetition + GPS anchoring</strong> คือ novel architecture — ไม่มี Big Tech tool ใดมี SRS layer",
+      "แม้ Big Tech เพิ่มฟีเจอร์เหล่านี้ <strong>personal memory map ของผู้ใช้ = switching cost</strong> ที่ไม่สามารถ replicate ได้"
+    ],
+    answer:`<strong>Big Tech = พจนานุกรมที่มีกล้อง ไม่ใช่ learning systems</strong><br>
+Google Lens/Apple: ตอบ "สิ่งนั้นคืออะไร?" แล้วจบ — ไม่มี memory layer, ไม่มี spaced review, ไม่มี GPS anchor<br><br>
+<strong>3 Novel Architecture Elements:</strong><ul>
+<li><strong>The Memory Layer:</strong> encode คำด้วย multi-sensory context + resurface ที่ช่วงเวลาเหมาะสม bridge ช่องว่าง "ฉัน look up" → "ฉันรู้จริงๆ"</li>
+<li><strong>The Personal Atlas:</strong> หลังหลายเดือน memory map = ชีวิตของผู้ใช้ — Google ซื้อข้อมูลนี้ไม่ได้ เป็น inherently individual</li>
+<li><strong>L2 Production Problem:</strong> Big Tech optimize สำหรับ comprehension (เข้าใจ input) Kotoka = production (พูด output) ปัญหา activation failure — ต้องการ product architecture ที่ต่างกันโดยพื้นฐาน</li>
+</ul>
+Duolingo สามารถ build ได้ แต่ใช้เวลา 18–24 เดือน และ Thailand market penetration ของเราจะเกิดก่อน`
+  },
+  {
+    id:30, dim:"นวัตกรรม", dimColor:"#f472b6",
+    q:"จะเกิดอะไรขึ้นกับ value proposition ของ Kotoka ใน 3 ปี เมื่อ AI coaches แบบ real-time (GPT-5, Gemini Live) สามารถนั่งอยู่ในหูคุณระหว่างการประชุมและกระซิบคำศัพท์ตามบริบทแบบ real-time? คุณกำลังแก้ปัญหาวันนี้หรือสร้างสำหรับอนาคต?",
+    clues:[
+      "นี่คือ \"why now / why not tomorrow\" question — <strong>ทดสอบว่าเข้าใจว่า technology evolution ส่งผลต่อ product thesis อย่างไร</strong>",
+      "AI earbuds และ real-time coaching มีจริงและกำลังมา — <strong>อธิบายว่าทำไมมันเป็น complementary ไม่ใช่ replacement threat</strong>",
+      "Position Kotoka เป็น <strong>pre-training layer</strong>: ต้องมีคำศัพท์อยู่ในหน่วยความจำก่อนที่ real-time coach จะช่วยดึงออกมาได้"
+    ],
+    answer:`<strong>Real-time AI assistance และ vocabulary learning แก้ปัญหาที่ต่างกัน:</strong><br><br>
+Real-time AI crutches → comprehension ในขณะนั้น แต่ไม่แก้ confidence, fluency, cognitive load<br>
+ถ้าฟัง earpiece แปลให้ระหว่าง negotiate → ใช้ cognitive bandwidth ไปกับ technology ไม่ใช่ rapport<br><br>
+<span class="highlight" style="font-size:1rem;font-weight:700">"Kotoka คือการฝึกที่ทำให้คุณไม่ต้องพึ่งไม้ค้ำยัน"</span><br><br>
+<strong>Real-time AI ยังต้องการ:</strong> internet ตลอดเวลา + hardware แพง (~10,000฿+) + social acceptability (ใส่ earpiece ใน interview = ไม่ acceptable)<br><br>
+<strong>Long-term vision:</strong> Kotoka กลายเป็น memory layer ที่ feed personalized context ให้ real-time AI coaches — learning history ของคุณทำให้ AI ที่กระซิบในหูฉลาดขึ้น<br>
+การ integration นี้อยู่ใน <strong>3-year product vision</strong>`
+  }
+];
+
+// ═══════════════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════════════
+const CLUE_PENALTIES = [10, 15, 20]; // deducted per clue
+const RATING_MULT = { perfect: 1.0, great: 0.75, good: 0.50, bad: 0.0 };
+const RATING_LABELS = { perfect: '🏆 สมบูรณ์แบบ', great: '✨ ดีมาก', good: '👍 ดี', bad: '💪 ต้องปรับปรุง' };
+
+let state = {};
+
+function initState() {
+  state = {
+    queue: shuffle([...QUESTIONS]),
+    currentIdx: 0,
+    answered: [],
+    totalScore: 0,
+    maxPossible: 0,
+    cluesRevealedThis: [],
+    answerShown: false,
+    ratingCounts: { perfect:0, great:0, good:0, bad:0 },
+    dimScores: {},
+    dimMax: {}
+  };
+  QUESTIONS.forEach(q => { state.dimScores[q.dim] = 0; state.dimMax[q.dim] = 0; });
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SESSION FLOW
+// ═══════════════════════════════════════════════════════════════
+function startSession() {
+  initState();
+  showScreen('question-screen');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = state.queue[state.currentIdx];
+  state.cluesRevealedThis = [];
+  state.answerShown = false;
+
+  // Progress
+  const done = state.currentIdx;
+  const total = state.queue.length;
+  document.getElementById('progress-text').textContent = `${done} / ${total}`;
+  document.getElementById('progress-pct').textContent = Math.round(done / total * 100) + '%';
+  document.getElementById('progress-fill').style.width = (done / total * 100) + '%';
+
+  // Dim tag
+  const tag = document.getElementById('dim-tag');
+  tag.textContent = q.dim;
+  tag.style.color = q.dimColor;
+  tag.style.borderColor = q.dimColor + '55';
+  tag.style.background = q.dimColor + '15';
+
+  document.getElementById('q-num').textContent = `ข้อ ${state.currentIdx + 1}/${total} · Q${q.id}`;
+  document.getElementById('question-text').textContent = q.q;
+
+  // Clues
+  const clueWrap = document.getElementById('clue-buttons');
+  clueWrap.innerHTML = '';
+  q.clues.forEach((clue, i) => {
+    const penalty = CLUE_PENALTIES[i];
+    const btn = document.createElement('button');
+    btn.className = 'btn-clue';
+    btn.id = `clue-${i}`;
+    btn.innerHTML = `
+      <span class="clue-num">💡${i+1}</span>
+      <div style="flex:1">
+        <div class="clue-prompt" style="display:flex;align-items:center;justify-content:space-between">
+          <span>คำใบ้ที่ ${i+1}</span>
+          <span style="font-size:.7rem;color:#f87171;opacity:.8">-${penalty} pts</span>
+        </div>
+        <div class="clue-content">
+          <div class="clue-label">คำใบ้ที่ ${i+1} <span style="color:#f87171;font-size:.65rem">(หัก ${penalty} pts)</span></div>
+          ${clue}
+        </div>
+      </div>`;
+    btn.onclick = () => revealClue(i, btn);
+    clueWrap.appendChild(btn);
+  });
+
+  // Reset show answer
+  document.getElementById('btn-show-answer').style.display = 'block';
+  document.getElementById('answer-card').classList.remove('visible');
+  document.getElementById('rating-section').classList.remove('visible');
+}
+
+function revealClue(i, btn) {
+  if (btn.classList.contains('revealed') || btn.classList.contains('locked')) return;
+  if (state.answerShown) return;
+  btn.classList.add('revealed');
+  state.cluesRevealedThis.push(i);
+}
+
+function showAnswer() {
+  if (state.answerShown) return;
+  state.answerShown = true;
+
+  const q = state.queue[state.currentIdx];
+  document.getElementById('answer-text').innerHTML = q.answer;
+  document.getElementById('answer-card').classList.add('visible');
+  document.getElementById('btn-show-answer').style.display = 'none';
+  document.getElementById('rating-section').classList.add('visible');
+
+  // Lock remaining clues
+  q.clues.forEach((_, i) => {
+    const btn = document.getElementById(`clue-${i}`);
+    if (btn && !btn.classList.contains('revealed')) btn.classList.add('locked');
+  });
+
+  // Scroll to answer
+  document.getElementById('answer-card').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function rate(rating) {
+  const q = state.queue[state.currentIdx];
+  const cluePenalty = state.cluesRevealedThis.reduce((s, i) => s + CLUE_PENALTIES[i], 0);
+  const base = 100 - cluePenalty;
+  const earned = Math.round(base * RATING_MULT[rating]);
+
+  state.totalScore += earned;
+  state.maxPossible += 100;
+  state.ratingCounts[rating]++;
+  state.dimScores[q.dim] += earned;
+  state.dimMax[q.dim] += 100;
+
+  state.answered.push({ q, rating, earned, cluesUsed: state.cluesRevealedThis.length });
+
+  // Toast
+  showToast(rating, earned, cluePenalty);
+
+  // Next
+  state.currentIdx++;
+  document.getElementById('live-score').textContent = state.totalScore;
+
+  if (state.currentIdx >= state.queue.length) {
+    setTimeout(finishSession, 700);
+  } else {
+    setTimeout(loadQuestion, 600);
+  }
+}
+
+function showToast(rating, earned, deducted) {
+  const toast = document.getElementById('score-toast');
+  const color = { perfect:'#fbbf24', great:'#34d399', good:'#60a5fa', bad:'#f87171' }[rating];
+  toast.style.borderColor = color + '55';
+  toast.innerHTML = `<span style="color:${color}">${RATING_LABELS[rating]}</span> &nbsp;<strong style="color:${color}">+${earned} pts</strong>${deducted ? ` <span style="color:#f87171;font-size:.75rem">(-${deducted} clues)</span>` : ''}`;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FINISH & RESULTS
+// ═══════════════════════════════════════════════════════════════
+function finishSession() {
+  if (state.answered.length === 0) return;
+
+  const pct = Math.round(state.totalScore / Math.max(state.maxPossible, 1) * 100);
+  const totalClues = state.answered.reduce((s, a) => s + a.cluesUsed, 0);
+
+  // Grade
+  let grade, gradeColor, title, sub;
+  if (pct >= 90) { grade='A+'; gradeColor='#fbbf24'; title='ยอดเยี่ยมมาก!'; sub='พร้อม 100% สำหรับเวที CIS'; }
+  else if (pct >= 80) { grade='A'; gradeColor='#34d399'; title='แข็งแกร่งมาก'; sub='พร้อมสู่ semi-final แล้ว'; }
+  else if (pct >= 70) { grade='B+'; gradeColor='#60a5fa'; title='ดีมาก'; sub='ทบทวนคำถามที่ผิดพลาดอีกครั้ง'; }
+  else if (pct >= 60) { grade='B'; gradeColor='#a78bfa'; title='ผ่านได้'; sub='ยังมีพื้นที่ปรับปรุง'; }
+  else { grade='C'; gradeColor='#f87171'; title='ต้องฝึกเพิ่ม'; sub='ลองอีกครั้ง — คุณทำได้!'; }
+
+  const gc = document.getElementById('grade-circle');
+  gc.textContent = grade;
+  gc.style.borderColor = gradeColor;
+  gc.style.color = gradeColor;
+  gc.style.boxShadow = `0 0 32px ${gradeColor}44`;
+
+  document.getElementById('final-score-big').textContent = state.totalScore;
+  document.getElementById('final-score-big').style.color = gradeColor;
+  document.getElementById('final-score-max').textContent = `จาก ${state.maxPossible} คะแนน`;
+  document.getElementById('results-title').textContent = title;
+  document.getElementById('results-sub').textContent = sub;
+
+  document.getElementById('stat-answered').textContent = state.answered.length;
+  document.getElementById('stat-pct').textContent = pct + '%';
+  document.getElementById('stat-clues').textContent = totalClues;
+  document.getElementById('stat-perfect').textContent = state.ratingCounts.perfect;
+
+  // Rating breakdown bars
+  const total = state.answered.length;
+  ['perfect','great','good','bad'].forEach(r => {
+    const n = state.ratingCounts[r];
+    const w = total ? Math.round(n / total * 100) : 0;
+    document.getElementById(`rb-${r}`).style.width = w + '%';
+    document.getElementById(`rc-${r}`).textContent = n;
+  });
+
+  // Dim breakdown
+  const dims = [...new Set(QUESTIONS.map(q => q.dim))];
+  const dimColors = {};
+  QUESTIONS.forEach(q => dimColors[q.dim] = q.dimColor);
+  const rows = document.getElementById('dim-breakdown-rows');
+  rows.innerHTML = '';
+  dims.forEach(dim => {
+    const s = state.dimScores[dim] || 0;
+    const m = state.dimMax[dim] || 0;
+    if (m === 0) return;
+    const p = Math.round(s / m * 100);
+    rows.innerHTML += `
+      <div class="db-row">
+        <div class="db-tag" style="color:${dimColors[dim]}">${dim}</div>
+        <div class="db-bar-wrap"><div class="db-bar" style="background:${dimColors[dim]};width:${p}%"></div></div>
+        <div class="db-pct">${p}%</div>
+      </div>`;
+  });
+
+  showScreen('results-screen');
+}
+
+function restartSession() { showScreen('start-screen'); }
+</script>
+</body>
+</html>
